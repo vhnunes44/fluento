@@ -58,7 +58,11 @@ function Get-SystemPython {
     foreach ($c in @(@('py', '-3.12'), @('py', '-3.13'), @('py', '-3.11'), @('python'))) {
         if (Test-Cmd $c[0]) {
             $args2 = @(); if ($c.Count -gt 1) { $args2 = $c[1..($c.Count - 1)] }
-            $v = & $c[0] @args2 -c 'import sys; print("%d.%d" % sys.version_info[:2])' 2>$null
+            # Sem aspas duplas no código: o Windows PowerShell 5.1 remove-as ao passar argumentos a
+            # executáveis nativos. Stderr nativo + ErrorActionPreference=Stop seria erro fatal em 5.1.
+            $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+            try { $v = & $c[0] @args2 -c 'import sys; print(sys.version_info[0], sys.version_info[1], sep=chr(46))' 2>$null }
+            finally { $ErrorActionPreference = $prevEap }
             if ($LASTEXITCODE -eq 0 -and $v -match '^3\.(1[1-9])$') { return , $c }
         }
     }
@@ -130,11 +134,12 @@ async def main():
     for n, p in (("llm", c.llm), ("stt", c.stt), ("tts", c.tts), ("vad", c.vad)):
         h = await p.health(); out[n] = {"status": h.status.value, "detail": h.detail, "models": h.models}
     out["llm"]["selected"] = c.settings.llm_model
-    print(json.dumps(out, ensure_ascii=False))
+    print(json.dumps(out))
 asyncio.run(main())
 '@
+        # Código passado por stdin: o PowerShell 5.1 corrompe aspas duplas em argumentos nativos.
         Push-Location $Backend
-        try { $json = & $VenvPython -c $code } finally { Pop-Location }
+        try { $json = $code | & $VenvPython - } finally { Pop-Location }
         $st = $json | ConvertFrom-Json
         foreach ($n in 'llm', 'stt', 'tts', 'vad') {
             $p = $st.$n
