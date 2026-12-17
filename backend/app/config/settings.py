@@ -32,7 +32,9 @@ class Settings(BaseSettings):
 
     # LLM (Ollama local)
     ollama_url: str = "http://127.0.0.1:11434"
-    llm_model: str = "qwen3.5:4b"
+    # Default validado no PC alvo (RTX 4070 SUPER 12 GB, perfil balanced). Em perfis com menos
+    # VRAM use LS_LLM_MODEL=qwen3.5:4b.
+    llm_model: str = "qwen3.5:9b-q4_K_M"
     llm_timeout_s: float = 180.0
     llm_keep_alive: str = "10m"
 
