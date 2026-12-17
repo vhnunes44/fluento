@@ -1,0 +1,31 @@
+{
+  "code": "es",
+  "name_pt": "Espanhol",
+  "endonym": "Español",
+  "script": "Latn",
+  "direction": "ltr",
+  "priority": true,
+  "variants": [
+    {
+      "tag": "es-ES",
+      "name_pt": "Espanhol de Espanha"
+    },
+    {
+      "tag": "es-MX",
+      "name_pt": "Espanhol do México / América Latina"
+    }
+  ],
+  "suggested_tts_voices": [
+    "es_ES-davefx-medium"
+  ],
+  "transliteration": false,
+  "pronunciation_assessment": "not_available",
+  "curriculum": "not_started",
+  "validation": {
+    "text": "NOT_STARTED",
+    "voice": "NOT_STARTED",
+    "pronunciation": "NOT_STARTED",
+    "curriculum": "NOT_STARTED"
+  },
+  "known_limitations": []
+}

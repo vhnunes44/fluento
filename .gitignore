@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Node
+node_modules/
+frontend/dist/
+
+# Dados pessoais e modelos: nunca no Git
+data/**
+!data/*/
+!data/*/.gitkeep
+models/*
+!models/.gitkeep
+*.db
+*.db-wal
+*.db-shm
+*.onnx
+*.gguf
+*.bin
+.env
+
+# Relatórios gerados localmente com dados da máquina (commit consciente apenas)
+reports/benchmarks/*.json
+
+# Sistema
+.DS_Store
+Thumbs.db

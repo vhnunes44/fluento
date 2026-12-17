@@ -1,0 +1,31 @@
+{
+  "code": "fr",
+  "name_pt": "Francês",
+  "endonym": "Français",
+  "script": "Latn",
+  "direction": "ltr",
+  "priority": true,
+  "variants": [
+    {
+      "tag": "fr-FR",
+      "name_pt": "Francês europeu"
+    },
+    {
+      "tag": "fr-CA",
+      "name_pt": "Francês canadiano"
+    }
+  ],
+  "suggested_tts_voices": [
+    "fr_FR-siwis-medium"
+  ],
+  "transliteration": false,
+  "pronunciation_assessment": "not_available",
+  "curriculum": "not_started",
+  "validation": {
+    "text": "NOT_STARTED",
+    "voice": "NOT_STARTED",
+    "pronunciation": "NOT_STARTED",
+    "curriculum": "NOT_STARTED"
+  },
+  "known_limitations": []
+}

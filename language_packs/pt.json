@@ -1,0 +1,33 @@
+{
+  "code": "pt",
+  "name_pt": "Português",
+  "endonym": "Português",
+  "script": "Latn",
+  "direction": "ltr",
+  "priority": false,
+  "variants": [
+    {
+      "tag": "pt-PT",
+      "name_pt": "Português europeu"
+    },
+    {
+      "tag": "pt-BR",
+      "name_pt": "Português do Brasil"
+    }
+  ],
+  "suggested_tts_voices": [
+    "pt_PT-tugão-medium"
+  ],
+  "transliteration": false,
+  "pronunciation_assessment": "not_available",
+  "curriculum": "not_started",
+  "validation": {
+    "text": "NOT_STARTED",
+    "voice": "NOT_STARTED",
+    "pronunciation": "NOT_STARTED",
+    "curriculum": "NOT_STARTED"
+  },
+  "known_limitations": [
+    "Kokoro TTS só tem pt-BR; para pt-PT usar Piper."
+  ]
+}

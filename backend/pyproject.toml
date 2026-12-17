@@ -1,0 +1,52 @@
+[project]
+name = "language-studio-backend"
+version = "0.1.0"
+description = "Language Studio: backend local (FastAPI + SQLite) para aprendizagem de idiomas com IA local."
+requires-python = ">=3.11"
+license = { text = "Personal use" }
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "sqlalchemy>=2.0",
+    "alembic>=1.13",
+    "httpx>=0.27",
+    "python-multipart>=0.0.9",
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# Voz (Fase 3). Instalação explícita: .\language-studio.ps1 setup -Voice
+voice = [
+    "faster-whisper>=1.2,<2",   # STT (MIT). Inclui Silero VAD em ONNX.
+    "piper-tts>=1.9,<2",        # TTS (GPL-3.0, uso pessoal). Vozes com licenças próprias.
+]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "ruff>=0.5",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["app"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "real_models: testes que exigem modelos locais reais instalados (Ollama, Whisper, Piper). Ignorados por defeito.",
+]
+addopts = "-m 'not real_models'"
+
+[tool.ruff]
+line-length = 115
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B008"]  # Depends() em defaults é o idioma do FastAPI

@@ -1,0 +1,27 @@
+{
+  "code": "it",
+  "name_pt": "Italiano",
+  "endonym": "Italiano",
+  "script": "Latn",
+  "direction": "ltr",
+  "priority": true,
+  "variants": [
+    {
+      "tag": "it-IT",
+      "name_pt": "Italiano"
+    }
+  ],
+  "suggested_tts_voices": [
+    "it_IT-paola-medium"
+  ],
+  "transliteration": false,
+  "pronunciation_assessment": "not_available",
+  "curriculum": "not_started",
+  "validation": {
+    "text": "NOT_STARTED",
+    "voice": "NOT_STARTED",
+    "pronunciation": "NOT_STARTED",
+    "curriculum": "NOT_STARTED"
+  },
+  "known_limitations": []
+}
