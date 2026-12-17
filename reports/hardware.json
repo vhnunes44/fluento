@@ -1,0 +1,186 @@
+﻿{
+    "schema_version":  1,
+    "generated_at":  "2026-12-17T23:31:15+00:00",
+    "hostname_hash":  "203240FA8144",
+    "is_windows":  true,
+    "os":  {
+               "name":  "Microsoft Windows 11 Home",
+               "version":  "10.0.26300",
+               "build":  "26300",
+               "architecture":  "64 bits"
+           },
+    "cpu":  {
+                "name":  "Intel(R) Core(TM) i5-14600KF",
+                "cores":  14,
+                "threads":  20,
+                "max_clock_mhz":  3500,
+                "avx2":  true
+            },
+    "ram":  {
+                "total_gb":  31.8,
+                "available_gb":  14.9
+            },
+    "gpus":  [
+                 {
+                     "name":  "MuMuPlayer Virtual Display Adapter",
+                     "vendor":  "other",
+                     "vram_gb":  0,
+                     "vram_source":  "wmi (pode saturar em 4 GB)",
+                     "driver_version":  "22.3.52.447",
+                     "driver_date":  "2026-08-19"
+                 },
+                 {
+                     "name":  "NVIDIA GeForce RTX 4070 SUPER",
+                     "vendor":  "nvidia",
+                     "vram_gb":  12,
+                     "vram_source":  "registry",
+                     "driver_version":  "32.0.16.2147",
+                     "driver_date":  "2026-11-28"
+                 }
+             ],
+    "nvidia":  {
+                   "smi_available":  true,
+                   "driver":  "621.47",
+                   "cuda_driver_version":  null,
+                   "gpus":  [
+                                {
+                                    "name":  "NVIDIA GeForce RTX 4070 SUPER",
+                                    "vram_total_gb":  12,
+                                    "vram_free_gb":  10.7,
+                                    "compute_capability":  "8.9"
+                                }
+                            ]
+               },
+    "disks":  [
+                  {
+                      "drive":  "C:",
+                      "total_gb":  1862.1,
+                      "free_gb":  390.3
+                  }
+              ],
+    "repo_drive":  "C:\\",
+    "repo_free_gb":  390.3,
+    "tools":  {
+                  "python":  {
+                                 "available":  true,
+                                 "version":  "Python 3.12.10",
+                                 "path":  "C:\\Users\\vitor\\AppData\\Local\\Programs\\Python\\Python312\\python.exe"
+                             },
+                  "uv":  {
+                             "available":  true,
+                             "version":  "uv 0.13.12 (093e301bd 2026-12-01 x86_64-pc-windows-msvc)",
+                             "path":  "C:\\Users\\vitor\\AppData\\Local\\Microsoft\\WinGet\\Packages\\astral-sh.uv_Microsoft.Winget.Source_8wekyb3d8bbwe\\uv.exe"
+                         },
+                  "node":  {
+                               "available":  true,
+                               "version":  "v22.14.0",
+                               "path":  "C:\\Program Files\\nodejs\\node.exe"
+                           },
+                  "npm":  {
+                              "available":  true,
+                              "version":  "10.9.2",
+                              "path":  "C:\\Program Files\\nodejs\\npm.ps1"
+                          },
+                  "git":  {
+                              "available":  true,
+                              "version":  "git version 2.54.0.windows.1",
+                              "path":  "C:\\Program Files\\Git\\cmd\\git.exe"
+                          },
+                  "ollama":  {
+                                 "available":  true,
+                                 "version":  "ollama version is 0.40.22",
+                                 "path":  "C:\\Users\\vitor\\AppData\\Local\\Programs\\Ollama\\ollama.exe"
+                             },
+                  "ffmpeg":  {
+                                 "available":  false,
+                                 "version":  null,
+                                 "path":  null
+                             },
+                  "nvcc":  {
+                               "available":  false,
+                               "version":  null,
+                               "path":  null
+                           }
+              },
+    "ollama_server":  {
+                          "reachable":  true,
+                          "version":  "0.40.22",
+                          "models":  [
+                                         {
+                                             "name":  "gemma4:12b-it-q4_K_M",
+                                             "size_gb":  7.5
+                                         },
+                                         {
+                                             "name":  "qwen3-vl:8b-instruct-q4_K_M",
+                                             "size_gb":  5.8
+                                         },
+                                         {
+                                             "name":  "qwen3.5:9b-q4_K_M",
+                                             "size_gb":  6.1
+                                         }
+                                     ]
+                      },
+    "audio":  {
+                  "devices":  [
+                                  {
+                                      "name":  "NVIDIA High Definition Audio",
+                                      "status":  "OK"
+                                  },
+                                  {
+                                      "name":  "Dispositivo de áudio USB",
+                                      "status":  "OK"
+                                  },
+                                  {
+                                      "name":  "NVIDIA Virtual Audio Device (Wave Extensible) (WDM)",
+                                      "status":  "OK"
+                                  },
+                                  {
+                                      "name":  "Realtek High Definition Audio",
+                                      "status":  "OK"
+                                  },
+                                  {
+                                      "name":  "ASUS Utility",
+                                      "status":  "OK"
+                                  }
+                              ],
+                  "endpoints":  [
+                                    {
+                                        "name":  "AI Noise-Canceling Speaker (ASUS Utility)",
+                                        "status":  "OK"
+                                    },
+                                    {
+                                        "name":  "Headset Microphone (HyperX Virtual Surround Sound)",
+                                        "status":  "OK"
+                                    },
+                                    {
+                                        "name":  "AI Noise-Canceling Microphone (ASUS Utility)",
+                                        "status":  "OK"
+                                    },
+                                    {
+                                        "name":  "Headset Earphone (HyperX Virtual Surround Sound)",
+                                        "status":  "OK"
+                                    },
+                                    {
+                                        "name":  "DP (NVIDIA High Definition Audio)",
+                                        "status":  "OK"
+                                    },
+                                    {
+                                        "name":  "Realtek Digital Output (Realtek(R) Audio)",
+                                        "status":  "OK"
+                                    },
+                                    {
+                                        "name":  "KG241Q S (NVIDIA High Definition Audio)",
+                                        "status":  "OK"
+                                    }
+                                ]
+              },
+    "classification":  {
+                           "profile":  "balanced",
+                           "reasons":  [
+                                           "GPU NVIDIA com 12 GB de VRAM e 31.8 GB de RAM"
+                                       ]
+                       },
+    "warnings":  [
+
+                 ]
+}
