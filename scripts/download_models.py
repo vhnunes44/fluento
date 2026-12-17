@@ -76,6 +76,24 @@ def describe(key: str) -> str:
     return f"{key:40s} {m['size']:28s} {m['license']:30s} {m['source']}"
 
 
+def piper_card_path(voice: str) -> str:
+    """Caminho do MODEL_CARD no repositório rhasspy/piper-voices (ex.: es/es_ES/davefx/medium/MODEL_CARD)."""
+    locale, speaker, quality = voice.split("-", 2)
+    return f"{locale.split('_')[0]}/{locale}/{speaker}/{quality}/MODEL_CARD"
+
+
+def fetch_piper_model_card(voice: str, out: Path) -> Path:
+    """Guarda o MODEL_CARD ao lado da voz (licença e origem dos dados) e mostra-o."""
+    from huggingface_hub import hf_hub_download
+
+    src = hf_hub_download("rhasspy/piper-voices", piper_card_path(voice))
+    dst = out / f"{voice}.MODEL_CARD"
+    shutil.copyfile(src, dst)
+    print(f"MODEL_CARD {voice} -> {dst}")
+    print(dst.read_text(encoding="utf-8", errors="replace").strip())
+    return dst
+
+
 def download(key: str) -> None:
     kind, name = key.split(":", 1)
     if kind == "ollama":
@@ -94,6 +112,7 @@ def download(key: str) -> None:
         subprocess.run(
             [sys.executable, "-m", "piper_tts.download_voices", "--data-dir", str(out), name], check=True
         )
+        fetch_piper_model_card(name, out)
     else:
         sys.exit(f"Tipo desconhecido: {kind}")
 
