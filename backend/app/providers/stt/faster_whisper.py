@@ -59,6 +59,7 @@ class FasterWhisperProvider(STTProvider):
         self.device = device
         self.compute_type = compute_type
         self._model = None
+        self.active_device: str | None = None  # dispositivo efetivo após carregar (cuda/cpu)
         self._lock = threading.Lock()
 
     def capabilities(self) -> Capabilities:
@@ -97,9 +98,21 @@ class FasterWhisperProvider(STTProvider):
                 if compute == "auto":
                     compute = "default"
                 log.info("A carregar Whisper %s (device=%s, compute=%s)", self.model_name, self.device, compute)
-                self._model = WhisperModel(
+                model = WhisperModel(
                     str(self.model_path), device=self.device, compute_type=compute, local_files_only=True
                 )
+                if self.device == "auto" and getattr(getattr(model, "model", None), "device", "cpu") == "cuda":
+                    # Com device=auto o CTranslate2 escolhe CUDA se houver GPU NVIDIA, mesmo sem as DLLs
+                    # cuBLAS 12/cuDNN 9; o erro só surge na 1.ª transcrição. Validar já e cair para CPU.
+                    try:
+                        list(model.transcribe(np.zeros(16000, dtype=np.float32), beam_size=1)[0])
+                    except RuntimeError as e:
+                        log.warning("Whisper em CUDA indisponível (%s); a usar CPU int8.", e)
+                        model = WhisperModel(
+                            str(self.model_path), device="cpu", compute_type="int8", local_files_only=True
+                        )
+                self._model = model
+                self.active_device = getattr(getattr(model, "model", None), "device", self.device)
             return self._model
 
     def _transcribe_sync(self, audio: np.ndarray, language: str | None) -> Transcript:
