@@ -46,6 +46,22 @@ WHISPER_LANGS = frozenset(
 )
 
 
+def cuda_runtime_available() -> bool:
+    """True se as bibliotecas CUDA de que o CTranslate2 4.x precisa carregam neste sistema."""
+    import ctypes
+    import sys
+
+    names = (
+        ("cublas64_12.dll", "cudnn64_9.dll") if sys.platform == "win32" else ("libcublas.so.12", "libcudnn.so.9")
+    )
+    for n in names:
+        try:
+            ctypes.CDLL(n)
+        except OSError:
+            return False
+    return True
+
+
 def _model_dir(models_dir: Path, model: str) -> Path:
     return models_dir / f"faster-whisper-{model}"
 
@@ -94,25 +110,21 @@ class FasterWhisperProvider(STTProvider):
             if self._model is None:
                 from faster_whisper import WhisperModel
 
-                compute = self.compute_type
+                device, compute = self.device, self.compute_type
                 if compute == "auto":
                     compute = "default"
-                log.info("A carregar Whisper %s (device=%s, compute=%s)", self.model_name, self.device, compute)
-                model = WhisperModel(
-                    str(self.model_path), device=self.device, compute_type=compute, local_files_only=True
-                )
-                if self.device == "auto" and getattr(getattr(model, "model", None), "device", "cpu") == "cuda":
+                if device == "auto" and not cuda_runtime_available():
                     # Com device=auto o CTranslate2 escolhe CUDA se houver GPU NVIDIA, mesmo sem as DLLs
-                    # cuBLAS 12/cuDNN 9; o erro só surge na 1.ª transcrição. Validar já e cair para CPU.
-                    try:
-                        list(model.transcribe(np.zeros(16000, dtype=np.float32), beam_size=1)[0])
-                    except RuntimeError as e:
-                        log.warning("Whisper em CUDA indisponível (%s); a usar CPU int8.", e)
-                        model = WhisperModel(
-                            str(self.model_path), device="cpu", compute_type="int8", local_files_only=True
-                        )
-                self._model = model
-                self.active_device = getattr(getattr(model, "model", None), "device", self.device)
+                    # cuBLAS 12/cuDNN 9: a 1.ª transcrição falha (ou bloqueia numa thread). Usar CPU.
+                    log.warning("Runtime CUDA (cuBLAS 12/cuDNN 9) indisponível; Whisper em CPU int8.")
+                    device = "cpu"
+                    if compute == "default":
+                        compute = "int8"
+                log.info("A carregar Whisper %s (device=%s, compute=%s)", self.model_name, device, compute)
+                self._model = WhisperModel(
+                    str(self.model_path), device=device, compute_type=compute, local_files_only=True
+                )
+                self.active_device = getattr(getattr(self._model, "model", None), "device", device)
             return self._model
 
     def _transcribe_sync(self, audio: np.ndarray, language: str | None) -> Transcript:
