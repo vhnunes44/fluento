@@ -1,0 +1,34 @@
+{
+  "phase": 3,
+  "name": "Voice Engine",
+  "status": "IMPLEMENTED_UNVERIFIED",
+  "date": "2026-12-17",
+  "quality_gate": [
+    {
+      "criterion": "Conversa por voz real",
+      "status": "NOT_STARTED",
+      "evidence": "Exige Whisper, Piper e Ollama no PC"
+    },
+    {
+      "criterion": "Offline",
+      "status": "NOT_STARTED",
+      "evidence": ""
+    },
+    {
+      "criterion": "≥2 idiomas",
+      "status": "NOT_STARTED",
+      "evidence": "Testes es/en prontos"
+    }
+  ],
+  "files": [
+    "backend/app/audio/decoding.py",
+    "backend/app/providers/{stt,tts,vad}",
+    "backend/app/sessions/*",
+    "backend/app/application/conversation.py",
+    "frontend/src/services/audio.ts",
+    "frontend/src/features/conversation/*",
+    "benchmarks/voice_pipeline.py"
+  ],
+  "tests_run_in": "cloud dev container (not target hardware)",
+  "real_models_tested": false
+}

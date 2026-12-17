@@ -1,0 +1,30 @@
+{
+  "phase": 0,
+  "name": "Discovery e prova de viabilidade",
+  "status": "PARTIALLY_VALIDATED",
+  "date": "2026-12-17",
+  "quality_gate": [
+    {
+      "criterion": "Hardware identificado",
+      "status": "NOT_STARTED",
+      "evidence": "Script pronto; falta correr no PC Windows"
+    },
+    {
+      "criterion": "Arquitetura documentada",
+      "status": "VALIDATED",
+      "evidence": "docs/ARCHITECTURE*.md"
+    },
+    {
+      "criterion": "≥1 configuração de modelos compatível identificada",
+      "status": "PARTIALLY_VALIDATED",
+      "evidence": "Configuração CPU (qwen3.5:4b + Whisper small + Piper) compatível em teoria e por licença; por medir"
+    }
+  ],
+  "files": [
+    "scripts/hardware-discovery.ps1",
+    "scripts/download_models.py",
+    "docs/*"
+  ],
+  "tests_run_in": "cloud dev container (not target hardware)",
+  "real_models_tested": false
+}

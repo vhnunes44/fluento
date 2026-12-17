@@ -1,1 +1,0 @@
-{"root":["./src/App.tsx","./src/main.tsx","./src/components/StatusPanel.tsx","./src/features/conversation/ConversationView.tsx","./src/i18n/index.ts","./src/services/api.ts","./src/services/audio.ts","./src/services/sse.ts","./tests/audio.test.ts","./tests/i18n.test.ts","./tests/sse.test.ts"],"version":"5.9.3"}

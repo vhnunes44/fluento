@@ -30,3 +30,4 @@ reports/benchmarks/*.json
 # Sistema
 .DS_Store
 Thumbs.db
+*.tsbuildinfo
