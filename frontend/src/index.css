@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --color-ink: #17201d;
+  --color-paper: #f6f3ec;
+  --color-moss: #1f3a34;
+  --color-sage: #6f8f80;
+  --color-clay: #c8643b;
+  --color-sand: #e9e2d3;
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-paper text-ink antialiased dark:bg-[#101614] dark:text-[#e8e4da]; }
+:focus-visible { outline: 2px solid var(--color-clay); outline-offset: 2px; }
+
+@keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(200 100 59 / .45) } 100% { box-shadow: 0 0 0 18px rgb(200 100 59 / 0) } }
+.recording-ring { animation: pulse-ring 1.2s ease-out infinite; }
