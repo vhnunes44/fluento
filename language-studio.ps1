@@ -36,6 +36,14 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
+# Com 'powershell -File', "-Download a,b" chega como uma única string "a,b": separar aqui.
+function Split-List([string[]]$items) {
+    if (-not $items) { return $items }
+    return @($items | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+}
+$Download = Split-List $Download
+$Models = Split-List $Models
+
 $Root = $PSScriptRoot
 $Backend = Join-Path $Root 'backend'
 $Frontend = Join-Path $Root 'frontend'
