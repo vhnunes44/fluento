@@ -26,6 +26,17 @@ from app.providers.base import (
 log = logging.getLogger(__name__)
 
 _SENTENCE_RE = re.compile(r"(?<=[.!?¡¿…])\s+")
+# Vozes com vários locutores (ex.: es_ES-sharvard-medium tem M e F): id "<voz>#<locutor>".
+SPEAKER_SEP = "#"
+_VOICE_ID_RE = re.compile(r"([\w\-]+)(?:#(\w+))?")
+
+
+def split_voice_id(voice_id: str) -> tuple[str, str | None]:
+    """'es_ES-sharvard-medium#F' -> ('es_ES-sharvard-medium', 'F'). Rejeita caminhos/caracteres inválidos."""
+    m = _VOICE_ID_RE.fullmatch(voice_id)
+    if not m:
+        raise ValueError("Identificador de voz inválido")
+    return m.group(1), m.group(2)
 
 
 def split_sentences(text: str) -> list[str]:
@@ -64,15 +75,22 @@ class PiperProvider(TTSProvider):
             except (OSError, json.JSONDecodeError):
                 continue
             lang = (meta.get("language") or {}).get("code") or vid.split("-")[0]
-            voices.append(
-                Voice(
-                    id=vid,
-                    language_tag=lang.replace("_", "-"),
-                    name=vid.split("-")[1] if "-" in vid else vid,
-                    quality=(meta.get("audio") or {}).get("quality", ""),
-                    license="ver MODEL_CARD da voz (models/piper)",
+            base_name = vid.split("-")[1] if "-" in vid else vid
+            speakers = meta.get("speaker_id_map") or {}
+            # Um locutor: a voz tal como está. Vários: uma entrada por locutor (ex.: "sharvard F").
+            entries = [(f"{vid}{SPEAKER_SEP}{spk}", f"{base_name} {spk}") for spk in speakers] or [
+                (vid, base_name)
+            ]
+            for entry_id, name in entries:
+                voices.append(
+                    Voice(
+                        id=entry_id,
+                        language_tag=lang.replace("_", "-"),
+                        name=name,
+                        quality=(meta.get("audio") or {}).get("quality", ""),
+                        license="ver MODEL_CARD da voz (models/piper)",
+                    )
                 )
-            )
         return voices
 
     def capabilities(self) -> Capabilities:
@@ -91,8 +109,7 @@ class PiperProvider(TTSProvider):
         return ProviderHealth(ProviderStatus.AVAILABLE, f"{len(voices)} voz(es) Piper", [v.id for v in voices])
 
     def _voice(self, voice_id: str):
-        if not re.fullmatch(r"[\w\-]+", voice_id):
-            raise ValueError("Identificador de voz inválido")
+        voice_id, _ = split_voice_id(voice_id)
         with self._lock:
             if voice_id not in self._loaded:
                 PiperVoice, _ = _import_piper()
@@ -102,10 +119,23 @@ class PiperProvider(TTSProvider):
                 self._loaded[voice_id] = PiperVoice.load(path)
             return self._loaded[voice_id]
 
+    @staticmethod
+    def _speaker_id(voice_id: str, voice) -> int | None:
+        _, speaker = split_voice_id(voice_id)
+        if speaker is None:
+            return None
+        id_map = getattr(getattr(voice, "config", None), "speaker_id_map", None) or {}
+        if speaker not in id_map:
+            raise ValueError(f"Locutor '{speaker}' não existe na voz {voice_id}")
+        return id_map[speaker]
+
     def _synth_sentence(self, sentence: str, voice_id: str, speed: float) -> SynthesizedAudio:
         _, SynthesisConfig = _import_piper()
         voice = self._voice(voice_id)
-        cfg = SynthesisConfig(length_scale=1.0 / max(0.5, min(speed, 2.0)))
+        cfg = SynthesisConfig(
+            speaker_id=self._speaker_id(voice_id, voice),
+            length_scale=1.0 / max(0.5, min(speed, 2.0)),
+        )
         pcm = bytearray()
         rate = 22050
         for chunk in voice.synthesize(sentence, syn_config=cfg):

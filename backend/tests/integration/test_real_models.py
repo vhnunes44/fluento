@@ -74,3 +74,16 @@ async def test_piper_synthesizes(s, prefix):
     assert voices, f"Sem voz {prefix} instalada"
     chunks = [c async for c in tts.stream_synthesize("Hola. Hello.", voices[0].id)]
     assert sum(len(c.pcm16) for c in chunks) > 10000
+
+
+async def test_piper_multi_speaker_voice_uses_selected_speaker(s):
+    tts = PiperProvider(s.tts_voices_dir)
+    ids = {v.id for v in tts.list_voices()}
+    if "es_ES-sharvard-medium#F" not in ids:
+        pytest.skip("Voz es_ES-sharvard-medium não instalada")
+    out = {}
+    for spk in ("F", "M"):
+        chunks = [c async for c in tts.stream_synthesize("Hola, ¿qué tal?", f"es_ES-sharvard-medium#{spk}")]
+        out[spk] = b"".join(c.pcm16 for c in chunks)
+        assert len(out[spk]) > 10000
+    assert out["F"] != out["M"]
