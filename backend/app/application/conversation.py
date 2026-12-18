@@ -36,6 +36,17 @@ from app.sessions.state_machine import SessionState, SessionStateMachine
 log = logging.getLogger(__name__)
 
 HISTORY_TURNS = 12  # nunca enviar todo o histórico ao modelo (requisito 15.2)
+# Margem à volta da fala detetada pelo VAD. Medido no PC (Whisper small, CPU int8): cortar rente
+# aos limites degradou a transcrição (es_hola.wav: "soy de Portugal" -> "soy lepotunial"); com 1,0 s
+# fica igual ao áudio completo. Cortar não poupa tempo (~1 s de STT para 3-6 s de áudio).
+VAD_PAD_S = 1.0
+
+
+def trim_to_speech(audio: np.ndarray, spans, pad_s: float = VAD_PAD_S) -> np.ndarray:
+    """Recorta o silêncio antes/depois da fala, mantendo ``pad_s`` de margem de cada lado."""
+    start = max(0, int((spans[0].start_s - pad_s) * SR))
+    end = min(len(audio), int((spans[-1].end_s + pad_s) * SR))
+    return audio[start:end]
 
 
 @dataclass
@@ -171,7 +182,7 @@ class ConversationService:
             if not spans:
                 yield {"type": "no_speech", "message": "Não foi detetada fala no áudio."}
                 return
-            audio = audio[int(spans[0].start_s * SR) : int(spans[-1].end_s * SR)]
+            audio = trim_to_speech(audio, spans)
 
         sm.to(SessionState.TRANSCRIBING)
         yield {"type": "state", "state": sm.state.value}

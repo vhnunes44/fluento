@@ -95,9 +95,10 @@ def test_voice_turn_pipeline_with_real_vad(client, container):
     m = next(e for e in evs if e["type"] == "metrics")["metrics"]
     for k in ("vad_ms", "stt_ms", "llm_ttft_ms", "tts_first_chunk_ms", "time_to_first_audio_ms", "total_ms"):
         assert m[k] is not None, k
-    # VAD recortou o silêncio (fixture tem 1 s de silêncio de cada lado)
+    # O STT recebe a fala com VAD_PAD_S de margem (o recorte é testado em test_trim_to_speech);
+    # a fixture tem 1 s de silêncio de cada lado, por isso nunca recebe mais do que o original.
     trimmed = container.stt.received[0]
-    assert len(trimmed) / 16000 < m["audio_duration_ms"] / 1000 - 1.0
+    assert 0 < len(trimmed) / 16000 <= m["audio_duration_ms"] / 1000
     msgs = client.get(f"/api/sessions/{s['id']}/messages").json()
     assert msgs[0]["original_transcript"] == "Hola, me llamo Vitor."
 
