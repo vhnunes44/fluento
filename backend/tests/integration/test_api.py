@@ -42,13 +42,13 @@ def test_languages_endpoint(client):
 
 def test_seeded_teachers(client):
     names = {t["name"] for t in client.get("/api/teachers").json()}
-    assert {"Lucía", "Emma", "Camille", "Giulia", "Lukas"} <= names
+    assert {"Mateo", "Emma", "Camille", "Giulia", "Lukas"} <= names
 
 
 def test_text_conversation_persists(client, container):
-    lucia = next(t for t in client.get("/api/teachers?language=es").json() if t["name"] == "Lucía")
+    mateo = next(t for t in client.get("/api/teachers?language=es").json() if t["name"] == "Mateo")
     s = client.post(
-        "/api/sessions", json={"language_tag": "es-ES", "level": "A1", "teacher_id": lucia["id"]}
+        "/api/sessions", json={"language_tag": "es-ES", "level": "A1", "teacher_id": mateo["id"]}
     ).json()
     r = client.post(f"/api/sessions/{s['id']}/messages", json={"text": "Hola, soy Vitor."})
     evs = _events(r)
@@ -58,7 +58,7 @@ def test_text_conversation_persists(client, container):
     assert metrics["llm_ttft_ms"] is not None and metrics["time_to_first_audio_ms"] is None
     # Prompt de sistema construído com professor e nível
     system = container.llm.calls[0][0]
-    assert system.role == "system" and "Lucía" in system.content and "A1" in system.content
+    assert system.role == "system" and "Mateo" in system.content and "A1" in system.content
     msgs = client.get(f"/api/sessions/{s['id']}/messages").json()
     assert [m["role"] for m in msgs] == ["user", "assistant"]
 
@@ -137,7 +137,7 @@ def test_data_persists_across_app_restart(settings, container):
     with TestClient(create_app(settings, container)) as c2:
         assert len(c2.get(f"/api/sessions/{sid}/messages").json()) == 2
         # seed idempotente
-        assert len([t for t in c2.get("/api/teachers").json() if t["name"] == "Lucía"]) == 1
+        assert len([t for t in c2.get("/api/teachers").json() if t["name"] == "Mateo"]) == 1
 
 
 def test_host_header_restricted(client):

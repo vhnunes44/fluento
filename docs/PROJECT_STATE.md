@@ -26,7 +26,7 @@ _Atualizado: 2026-12-18_
 - `test -RealModels` 6/6; benchmarks LLM (en/es/fr/it/de) e voz (es-ES, en-GB): ver `reports/phase_02` e `reports/phase_03`.
 - Corrigidos: Whisper a escolher CUDA sem cuBLAS 12 (agora CPU int8); recorte do VAD sem margem (agora 1,0 s).
 - Feedback do teste com microfone (2026-12-18): o STT forçado ao idioma alvo "traduzia" o português → agora deteta es/pt (`LS_STT_DETECT_NATIVE`, +0,9 s em CPU); prompt de conversação v2 corrige 1 erro por turno e trata frases em português.
-- Voz da professora es-ES: `es_ES-sharvard-medium#M` (escolhida pelo utilizador após comparar com davefx e sharvard F; CC BY 3.0). O nome "Lucía" não foi alterado apesar de a voz ser masculina (decisão pendente).
+- Professor es-ES: **Mateo** (antes "Lucía"), voz `es_ES-sharvard-medium#M` — escolhidos pelo utilizador após comparar davefx e sharvard F/M (CC BY 3.0). A seed atualiza o registo existente (mesmo id). Nota: o cenário de referência do master prompt/requisitos menciona "Lucía"; não foi reescrito, vale como exemplo — o professor atual chama-se Mateo.
 
 ## Pendente
 
