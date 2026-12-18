@@ -16,7 +16,7 @@ _Atualizado: 2026-12-18_
 - UI: escolha de idioma/nível/professor, chat de texto em streaming, push-to-talk, conversa automática,
   interromper, repetir, velocidade, ocultar transcrição, painel de estado dos modelos, pt-PT/en, modo escuro.
 - Scripts: `language-studio.ps1` (setup, doctor, start, stop, status, restart, test, benchmark, models, backup, restore), `scripts/hardware-discovery.ps1`, `scripts/download_models.py`, benchmarks.
-- Testes: 51 backend (pytest) a passar no PC e na cloud; 6 `real_models` a passar no PC; 6 frontend (Vitest) a passar na cloud.
+- Testes: 64 backend (pytest), 9 `real_models` e 6 frontend (Vitest, Node 26) a passar no PC.
 
 ## Validado no PC do utilizador (2026-12-18)
 
@@ -25,10 +25,11 @@ _Atualizado: 2026-12-18_
 - Modelos: Ollama `qwen3.5:9b-q4_K_M` (default), Whisper `small`, Piper `es_ES-davefx-medium` (CC0) e `en_GB-alba-medium` (CC BY 4.0).
 - `test -RealModels` 6/6; benchmarks LLM (en/es/fr/it/de) e voz (es-ES, en-GB): ver `reports/phase_02` e `reports/phase_03`.
 - Corrigidos: Whisper a escolher CUDA sem cuBLAS 12 (agora CPU int8); recorte do VAD sem margem (agora 1,0 s).
+- Feedback do teste com microfone (2026-12-18): o STT forçado ao idioma alvo "traduzia" o português → agora deteta es/pt (`LS_STT_DETECT_NATIVE`, +0,9 s em CPU); prompt de conversação v2 corrige 1 erro por turno e trata frases em português.
+- Voz da professora es-ES: `es_ES-sharvard-medium#M` (escolhida pelo utilizador após comparar com davefx e sharvard F; CC BY 3.0). O nome "Lucía" não foi alterado apesar de a voz ser masculina (decisão pendente).
 
 ## Pendente
 
-- Testes do frontend no PC: atualizar o Node (22.14 → ≥ 22.22.2).
 - Teste manual de voz no browser (microfone real) e teste offline.
 - Whisper em GPU: instalar runtimes cuBLAS 12/cuDNN 9 e medir.
 

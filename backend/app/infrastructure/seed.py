@@ -11,7 +11,8 @@ BUILTIN_TEACHERS = [
     dict(
         name="Lucía",
         language_tag="es-ES",
-        voice_id="es_ES-davefx-medium",
+        # Escolhida pelo utilizador após comparar amostras (2026-12-18); fallback automático se não instalada.
+        voice_id="es_ES-sharvard-medium#M",
         personality="Calorosa e paciente, de Madrid.",
         style="paciente, encorajadora, frases curtas, corrige por reformulação",
     ),
@@ -49,8 +50,11 @@ BUILTIN_TEACHERS = [
 def seed_defaults(db: Session) -> None:
     if db.scalars(select(User)).first() is None:
         db.add(User(display_name="Aluno"))
-    existing = {t.name for t in db.scalars(select(Teacher).where(Teacher.is_builtin.is_(True)))}
+    existing = {t.name: t for t in db.scalars(select(Teacher).where(Teacher.is_builtin.is_(True)))}
     for t in BUILTIN_TEACHERS:
-        if t["name"] not in existing:
+        row = existing.get(t["name"])
+        if row is None:
             db.add(Teacher(is_builtin=True, **t))
+        elif row.voice_id != t["voice_id"]:
+            row.voice_id = t["voice_id"]  # professores de origem seguem a voz definida aqui
     db.commit()
