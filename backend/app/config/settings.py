@@ -43,6 +43,9 @@ class Settings(BaseSettings):
     stt_device: str = "auto"  # auto | cpu | cuda
     stt_compute_type: str = "auto"  # auto | int8 | float16 | int8_float16
     stt_models_dir: Path = REPO_ROOT / "models" / "whisper"
+    # Detetar se o aluno falou na língua nativa (pt) em vez do idioma alvo. Sem isto o Whisper
+    # "traduz" o português para o idioma da sessão. Custa ~0,9 s em CPU (Whisper small int8).
+    stt_detect_native: bool = True
 
     # TTS (Piper)
     tts_voices_dir: Path = REPO_ROOT / "models" / "piper"

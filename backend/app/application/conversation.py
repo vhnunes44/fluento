@@ -40,6 +40,18 @@ HISTORY_TURNS = 12  # nunca enviar todo o histórico ao modelo (requisito 15.2)
 # aos limites degradou a transcrição (es_hola.wav: "soy de Portugal" -> "soy lepotunial"); com 1,0 s
 # fica igual ao áudio completo. Cortar não poupa tempo (~1 s de STT para 3-6 s de áudio).
 VAD_PAD_S = 1.0
+NATIVE_LANGUAGE_TAG = "pt-PT"
+NATIVE_LANGUAGE_NAME = "Português europeu (pt-PT)"
+CONVERSATION_PROMPT_VERSION = 2
+
+
+def native_language_note(target_language: str, native_language: str = NATIVE_LANGUAGE_NAME) -> str:
+    """Nota de sistema para o turno em que o aluno falou na língua nativa em vez do idioma alvo."""
+    return (
+        f"The student's last message was spoken in {native_language}, not in {target_language}. "
+        f"Do not answer as if they had said it in {target_language}. First give the natural way to say "
+        f"their sentence in {target_language} (one short sentence), ask them to repeat it, then continue."
+    )
 
 
 def trim_to_speech(audio: np.ndarray, spans, pad_s: float = VAD_PAD_S) -> np.ndarray:
@@ -84,6 +96,7 @@ class ConversationService:
         stt: STTProvider | None = None,
         tts: TTSProvider | None = None,
         vad: VADProvider | None = None,
+        detect_native: bool = True,
     ):
         self.db = db
         self.registry = registry
@@ -92,6 +105,7 @@ class ConversationService:
         self.stt = stt
         self.tts = tts
         self.vad = vad
+        self.detect_native = detect_native
 
     # ------------------------------------------------------------ sessões
 
@@ -132,22 +146,23 @@ class ConversationService:
         info = self.registry.get(s.language_tag)
         variant = next((v["name_pt"] for v in info.variants if v["tag"] == s.language_tag), s.language_tag)
         teacher = self.db.get(Teacher, s.teacher_id) if s.teacher_id else None
-        return load_prompt("conversation").render(
+        return load_prompt("conversation", CONVERSATION_PROMPT_VERSION).render(
             teacher_name=teacher.name if teacher else "Professor",
             target_language=info.endonym,
             target_variant=variant,
             level=self._level(s),
-            native_language="Português europeu (pt-PT)",
+            native_language=NATIVE_LANGUAGE_NAME,
             teacher_style=(teacher.style if teacher else "paciente, encorajador, frases curtas"),
             mode="voice" if s.mode.startswith("voice") else "text",
         )
 
-    def _context(self, s: StudySession) -> list[ChatMessage]:
+    def _context(self, s: StudySession, turn_note: str | None = None) -> list[ChatMessage]:
         msgs = self.db.scalars(
             select(Message).where(Message.session_id == s.id).order_by(Message.id.desc()).limit(HISTORY_TURNS * 2)
         ).all()
         history = [ChatMessage(m.role, m.content) for m in reversed(msgs) if m.role in ("user", "assistant")]
-        return [ChatMessage("system", self._system_prompt(s)), *history]
+        note = [ChatMessage("system", turn_note)] if turn_note else []
+        return [ChatMessage("system", self._system_prompt(s)), *history, *note]
 
     # ------------------------------------------------------------ turnos
 
@@ -187,14 +202,23 @@ class ConversationService:
         sm.to(SessionState.TRANSCRIBING)
         yield {"type": "state", "state": sm.state.value}
         ts = time.perf_counter()
-        transcript = await self.stt.transcribe(audio, language=s.language_tag)
+        target = s.language_tag.split("-")[0].lower()
+        native = NATIVE_LANGUAGE_TAG.split("-")[0].lower()
+        # Não forçar o idioma alvo: o Whisper "traduzia" a fala em português para o idioma da sessão.
+        if self.detect_native:
+            transcript = await self.stt.transcribe(audio, allowed_languages=(target, native))
+        else:
+            transcript = await self.stt.transcribe(audio, language=s.language_tag)
         metrics.stt_ms = _ms(ts)
         metrics.stt_language = transcript.language
         if not transcript.text:
             yield {"type": "no_speech", "message": "A transcrição ficou vazia."}
             return
-        if transcript.language and transcript.language != s.language_tag.split("-")[0]:
+        turn_note = None
+        if transcript.language and transcript.language != target:
             metrics.notes.append(f"STT detetou '{transcript.language}' numa sessão {s.language_tag}")
+            if transcript.language == native:
+                turn_note = native_language_note(self.registry.get(s.language_tag).endonym)
         yield {
             "type": "transcript",
             "text": transcript.text,
@@ -206,7 +230,9 @@ class ConversationService:
         )
         self.db.commit()
         sm.to(SessionState.THINKING)
-        async for ev in self._reply(s, metrics, t0, speak=True, voice_id=voice_id, speed=speed, sm=sm):
+        async for ev in self._reply(
+            s, metrics, t0, speak=True, voice_id=voice_id, speed=speed, sm=sm, turn_note=turn_note
+        ):
             yield ev
 
     async def _reply(
@@ -218,6 +244,7 @@ class ConversationService:
         voice_id: str | None = None,
         speed: float = 1.0,
         sm: SessionStateMachine | None = None,
+        turn_note: str | None = None,
     ) -> AsyncIterator[dict]:
         yield {"type": "state", "state": SessionState.THINKING.value}
         chunker = SentenceChunker()
@@ -250,7 +277,7 @@ class ConversationService:
 
         try:
             async for chunk in self.llm.stream_chat(
-                self.llm_model, self._context(s), GenerationOptions(max_tokens=300)
+                self.llm_model, self._context(s, turn_note), GenerationOptions(max_tokens=300)
             ):
                 if chunk.text:
                     if first_token:

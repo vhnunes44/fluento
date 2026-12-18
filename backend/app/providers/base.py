@@ -130,8 +130,18 @@ class STTProvider(abc.ABC):
     async def health(self) -> ProviderHealth: ...
 
     @abc.abstractmethod
-    async def transcribe(self, audio_16k_mono: np.ndarray, language: str | None = None) -> Transcript:
-        """``audio_16k_mono``: float32 em [-1, 1], 16 kHz, mono."""
+    async def transcribe(
+        self,
+        audio_16k_mono: np.ndarray,
+        language: str | None = None,
+        allowed_languages: tuple[str, ...] | None = None,
+    ) -> Transcript:
+        """``audio_16k_mono``: float32 em [-1, 1], 16 kHz, mono.
+
+        ``language`` força o idioma. Sem ele, ``allowed_languages`` (o 1.º é o preferido) restringe a
+        deteção: o aluno pode falar no idioma alvo ou na língua nativa, e forçar o alvo fazia o STT
+        "traduzir" a fala em português.
+        """
 
 
 # ---------------------------------------------------------------- TTS

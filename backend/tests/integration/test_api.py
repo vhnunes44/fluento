@@ -142,3 +142,51 @@ def test_data_persists_across_app_restart(settings, container):
 
 def test_host_header_restricted(client):
     assert client.get("/api/health", headers={"host": "evil.example"}).status_code == 400
+
+
+def test_voice_turn_in_native_language_is_not_forced_and_llm_is_told(client, container):
+    container.stt.text, container.stt.language = "Olá, eu sou de Portugal.", "pt"
+    s = client.post("/api/sessions", json={"language_tag": "es-ES", "mode": "voice_ptt"}).json()
+    evs = _events(
+        client.post(
+            f"/api/sessions/{s['id']}/voice-turn",
+            files={"audio": ("turn.wav", read_fixture("es_hola.wav"), "audio/wav")},
+        )
+    )
+    # O STT não recebe o idioma alvo forçado: deteta entre alvo e língua nativa.
+    assert container.stt.calls[-1] == {"language": None, "allowed_languages": ("es", "pt")}
+    tr = next(e for e in evs if e["type"] == "transcript")
+    assert tr["text"] == "Olá, eu sou de Portugal." and tr["language"] == "pt"
+    sent = container.llm.calls[-1]
+    assert sent[-1].role == "system" and "not in Español" in sent[-1].content
+    assert sent[-2].role == "user" and sent[-2].content == "Olá, eu sou de Portugal."
+
+
+def test_voice_turn_in_target_language_has_no_native_note(client, container):
+    s = client.post("/api/sessions", json={"language_tag": "es-ES", "mode": "voice_ptt"}).json()
+    client.post(
+        f"/api/sessions/{s['id']}/voice-turn",
+        files={"audio": ("turn.wav", read_fixture("es_hola.wav"), "audio/wav")},
+    )
+    sent = container.llm.calls[-1]
+    assert sent[-1].role == "user"
+    assert "correcting the most important one" in sent[0].content  # prompt v2
+
+
+def test_native_detection_can_be_disabled(client, container):
+    import asyncio
+
+    from app.application.conversation import ConversationService
+    from app.audio.decoding import decode_wav
+
+    with container.db.SessionLocal() as db:
+        svc = ConversationService(
+            db, container.registry, container.llm, "fake:1b", container.stt, None, None, detect_native=False
+        )
+        s = svc.create_session("es-ES", "A1", "voice_ptt", None)
+
+        async def run():
+            return [ev async for ev in svc.voice_turn(s, decode_wav(read_fixture("es_hola.wav")), None)]
+
+        asyncio.run(run())
+    assert container.stt.calls[-1] == {"language": "es-ES", "allowed_languages": None}

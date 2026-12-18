@@ -19,7 +19,9 @@ router = APIRouter(prefix="/api", tags=["sessions"])
 
 
 def _service(c: Container, db: Session) -> ConversationService:
-    return ConversationService(db, c.registry, c.llm, c.settings.llm_model, c.stt, c.tts, c.vad)
+    return ConversationService(
+        db, c.registry, c.llm, c.settings.llm_model, c.stt, c.tts, c.vad, c.settings.stt_detect_native
+    )
 
 
 def _sse(events: AsyncIterator[dict]) -> StreamingResponse:

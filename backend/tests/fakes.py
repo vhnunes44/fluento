@@ -61,6 +61,7 @@ class FakeSTT(STTProvider):
         self.text = text
         self.language = language
         self.received: list[np.ndarray] = []
+        self.calls: list[dict] = []
 
     def capabilities(self) -> Capabilities:
         return Capabilities(languages=frozenset({"es", "en"}))
@@ -68,8 +69,14 @@ class FakeSTT(STTProvider):
     async def health(self) -> ProviderHealth:
         return ProviderHealth(ProviderStatus.AVAILABLE, "fake")
 
-    async def transcribe(self, audio_16k_mono: np.ndarray, language: str | None = None) -> Transcript:
+    async def transcribe(
+        self,
+        audio_16k_mono: np.ndarray,
+        language: str | None = None,
+        allowed_languages: tuple[str, ...] | None = None,
+    ) -> Transcript:
         self.received.append(audio_16k_mono)
+        self.calls.append({"language": language, "allowed_languages": allowed_languages})
         return Transcript(
             self.text,
             self.language,
