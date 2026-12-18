@@ -51,6 +51,22 @@ async def test_whisper_transcribes_fixture(s, fixture, lang, expect):
     assert expect in t.text.lower(), t.text
 
 
+@pytest.mark.parametrize(
+    "fixture,expect_lang,expect_text",
+    [
+        # pt_ola.wav: voz pt-PT "Helia" do Windows (OneCore), gerada no PC do utilizador.
+        ("pt_ola.wav", "pt", "portugal"),
+        ("es_hola.wav", "es", "portugal"),
+    ],
+)
+async def test_whisper_detects_native_vs_target_language(s, fixture, expect_lang, expect_text):
+    """Sessão es-ES: português não pode ser 'traduzido' para espanhol pelo STT."""
+    stt = FasterWhisperProvider(s.stt_model, s.stt_models_dir, s.stt_device, s.stt_compute_type)
+    t = await stt.transcribe(decode_wav(read_fixture(fixture)), allowed_languages=("es", "pt"))
+    assert t.language == expect_lang, (t.language, t.text)
+    assert expect_text in t.text.lower(), t.text
+
+
 @pytest.mark.parametrize("prefix", ["es_ES", "en_GB"])
 async def test_piper_synthesizes(s, prefix):
     tts = PiperProvider(s.tts_voices_dir)
