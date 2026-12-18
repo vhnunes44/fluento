@@ -1,9 +1,9 @@
 # Estado do projeto
 
-_Atualizado: 2026-12-17_
+_Atualizado: 2026-12-18_
 
 - **Marco atual:** 1 — Validação tecnológica (Fases 0–3)
-- **Fase atual:** 3 (código), à espera de validação no PC Windows para as Fases 0, 2 e 3
+- **Fase atual:** 3 — validada no PC Windows exceto microfone real e offline (Fase 2 `VALIDATED`, Fase 3 `PARTIALLY_VALIDATED`)
 - **Branch:** `claude/project-thread-2dwypc` (PR aberto, sem merge)
 
 ## Concluído (verificado no ambiente de desenvolvimento cloud, Linux, sem GPU)
@@ -16,14 +16,21 @@ _Atualizado: 2026-12-17_
 - UI: escolha de idioma/nível/professor, chat de texto em streaming, push-to-talk, conversa automática,
   interromper, repetir, velocidade, ocultar transcrição, painel de estado dos modelos, pt-PT/en, modo escuro.
 - Scripts: `language-studio.ps1` (setup, doctor, start, stop, status, restart, test, benchmark, models, backup, restore), `scripts/hardware-discovery.ps1`, `scripts/download_models.py`, benchmarks.
-- Testes: 45 backend (pytest) + 6 frontend (Vitest) a passar; 6 testes `real_models` por correr.
+- Testes: 51 backend (pytest) a passar no PC e na cloud; 6 `real_models` a passar no PC; 6 frontend (Vitest) a passar na cloud.
 
-## Pendente (exige o PC do utilizador)
+## Validado no PC do utilizador (2026-12-18)
 
-- Correr `doctor` → relatório de hardware real.
-- Instalar Ollama e modelos; correr `test -RealModels` e `benchmark`.
-- Validar scripts em Windows PowerShell 5.1.
-- Teste manual de voz no browser (microfone real) e offline.
+- `doctor` → perfil `balanced` (`docs/HARDWARE_REPORT.md`, `reports/hardware.json`).
+- `setup -Voice` em Windows PowerShell 5.1 (após correções: aspas em `python -c`, listas `-Download a,b`).
+- Modelos: Ollama `qwen3.5:9b-q4_K_M` (default), Whisper `small`, Piper `es_ES-davefx-medium` (CC0) e `en_GB-alba-medium` (CC BY 4.0).
+- `test -RealModels` 6/6; benchmarks LLM (en/es/fr/it/de) e voz (es-ES, en-GB): ver `reports/phase_02` e `reports/phase_03`.
+- Corrigidos: Whisper a escolher CUDA sem cuBLAS 12 (agora CPU int8); recorte do VAD sem margem (agora 1,0 s).
+
+## Pendente
+
+- Testes do frontend no PC: atualizar o Node (22.14 → ≥ 22.22.2).
+- Teste manual de voz no browser (microfone real) e teste offline.
+- Whisper em GPU: instalar runtimes cuBLAS 12/cuDNN 9 e medir.
 
 ## Bloqueios
 
@@ -31,4 +38,4 @@ _Atualizado: 2026-12-17_
 
 ## Próxima tarefa
 
-Executar os passos de `ROADMAP.md` › "Passos no PC" e registar resultados em `reports/phase_02` e `reports/phase_03`.
+Teste manual com microfone (es/en) e offline para fechar a Fase 3; depois Fase 4.
