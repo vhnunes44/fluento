@@ -1,0 +1,34 @@
+{
+  "phase": 2,
+  "name": "Local AI Engine",
+  "status": "VALIDATED",
+  "date": "2026-12-18",
+  "quality_gate": [
+    {
+      "criterion": "Comunicação real com ≥1 LLM local",
+      "status": "VALIDATED",
+      "evidence": "Ollama 0.40.22 + qwen3.5:9b-q4_K_M; test -RealModels LLM 2/2; benchmark en/es/fr/it/de"
+    },
+    {
+      "criterion": "Respostas em espanhol e inglês",
+      "status": "VALIDATED",
+      "evidence": "test_llm_answers_in_language[es,en] passed; benchmark em 5 idiomas no idioma pedido"
+    }
+  ],
+  "files": [
+    "backend/app/providers/*",
+    "backend/app/languages/registry.py",
+    "backend/app/application/*",
+    "prompts/",
+    "benchmarks/llm_multilingual.py"
+  ],
+  "tests_run_in": "target Windows PC (2026-12-18); cloud dev container (2026-12-17)",
+  "real_models_tested": true,
+  "measurements": {
+    "model": "qwen3.5:9b-q4_K_M",
+    "runs": 10,
+    "ttft_ms_median": 195.1,
+    "tokens_per_s_median": 80.3,
+    "total_ms_median": 453.3
+  }
+}

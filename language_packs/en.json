@@ -1,0 +1,31 @@
+{
+  "code": "en",
+  "name_pt": "Inglês",
+  "endonym": "English",
+  "script": "Latn",
+  "direction": "ltr",
+  "priority": true,
+  "variants": [
+    {
+      "tag": "en-GB",
+      "name_pt": "Inglês britânico"
+    },
+    {
+      "tag": "en-US",
+      "name_pt": "Inglês americano"
+    }
+  ],
+  "suggested_tts_voices": [
+    "en_GB-alba-medium"
+  ],
+  "transliteration": false,
+  "pronunciation_assessment": "not_available",
+  "curriculum": "not_started",
+  "validation": {
+    "text": "NOT_STARTED",
+    "voice": "NOT_STARTED",
+    "pronunciation": "NOT_STARTED",
+    "curriculum": "NOT_STARTED"
+  },
+  "known_limitations": []
+}

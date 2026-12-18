@@ -1,0 +1,33 @@
+{
+  "code": "de",
+  "name_pt": "Alemão",
+  "endonym": "Deutsch",
+  "script": "Latn",
+  "direction": "ltr",
+  "priority": true,
+  "variants": [
+    {
+      "tag": "de-DE",
+      "name_pt": "Alemão (Alemanha)"
+    },
+    {
+      "tag": "de-AT",
+      "name_pt": "Alemão (Áustria)"
+    }
+  ],
+  "suggested_tts_voices": [
+    "de_DE-thorsten-medium"
+  ],
+  "transliteration": false,
+  "pronunciation_assessment": "not_available",
+  "curriculum": "not_started",
+  "validation": {
+    "text": "NOT_STARTED",
+    "voice": "NOT_STARTED",
+    "pronunciation": "NOT_STARTED",
+    "curriculum": "NOT_STARTED"
+  },
+  "known_limitations": [
+    "Kokoro TTS não suporta alemão; usar Piper."
+  ]
+}

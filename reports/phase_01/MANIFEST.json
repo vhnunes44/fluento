@@ -1,0 +1,31 @@
+{
+  "phase": 1,
+  "name": "Foundation",
+  "status": "PARTIALLY_VALIDATED",
+  "date": "2026-12-17",
+  "quality_gate": [
+    {
+      "criterion": "Aplicação inicia",
+      "status": "PARTIALLY_VALIDATED",
+      "evidence": "Em Linux via pwsh 7; Windows por validar"
+    },
+    {
+      "criterion": "Comunica com o backend",
+      "status": "PARTIALLY_VALIDATED",
+      "evidence": "Teste Playwright no ambiente cloud"
+    },
+    {
+      "criterion": "Persiste dados reais",
+      "status": "VALIDATED",
+      "evidence": "test_data_persists_across_app_restart; mensagens em SQLite"
+    }
+  ],
+  "files": [
+    "backend/app/{main.py,config,infrastructure,api}",
+    "backend/migrations",
+    "frontend/*",
+    "language-studio.ps1"
+  ],
+  "tests_run_in": "cloud dev container (not target hardware)",
+  "real_models_tested": false
+}
