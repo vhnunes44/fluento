@@ -1,6 +1,6 @@
 # Fase 3 — Voice Engine
 
-**Estado:** `IMPLEMENTED_UNVERIFIED` · 2026-12-17
+**Estado:** `PARTIALLY_VALIDATED` · 2026-12-18
 
 ## Objetivos
 
@@ -26,4 +26,5 @@
 
 ## Próximos passos
 
-- `setup -Voice`; descarregar whisper:small e vozes es_ES/en_GB; `test -RealModels`; `benchmark -Lang es-ES` e `en-GB`; teste manual offline
+- Feito no PC: setup -Voice, whisper:small + vozes es_ES/en_GB, test -RealModels 6/6, benchmarks es-ES/en-GB (ver PERFORMANCE_REPORT)
+- Falta: conversa manual com microfone, teste offline, Whisper em GPU (runtimes CUDA)

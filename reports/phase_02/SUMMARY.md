@@ -1,6 +1,6 @@
 # Fase 2 — Local AI Engine
 
-**Estado:** `IMPLEMENTED_UNVERIFIED` · 2026-12-17
+**Estado:** `VALIDATED` · 2026-12-18
 
 ## Objetivos
 
@@ -24,4 +24,4 @@
 
 ## Próximos passos
 
-- Instalar Ollama + qwen3.5:4b; `test -RealModels`; `benchmark`
+- Validado no PC (ver QUALITY_GATE_REPORT). Seguinte: avaliação estruturada da correção (Fase 6); medir 4b se for preciso um perfil mais leve

@@ -1,13 +1,17 @@
 # Fase 2 — Local AI Engine
 
-**Estado:** `IMPLEMENTED_UNVERIFIED` · 2026-12-17
+**Estado:** `VALIDATED` · 2026-12-18
 
-Ambiente: Ambiente de desenvolvimento cloud (Ubuntu 24.04, 4 vCPU, 16 GB RAM, sem GPU, sem acesso a huggingface.co nem ao registo Ollama). **Não é o PC do utilizador.**
+## PC Windows do utilizador (2026-12-18)
 
-## Testes executados
+Ambiente: Windows 11 Home 10.0.26300, Windows PowerShell 5.1, Python 3.12.10, Node 22.14.0,
+Ollama 0.40.22, `qwen3.5:9b-q4_K_M`.
 
-- Protocolo Ollama testado com respostas HTTP gravadas (MockTransport): parsing, health, sem modelos, inacessível, 404
-- Fluxo de texto testado com FakeLLM (não prova o modelo)
-- `test_real_models.py::test_llm_answers_in_language` (es, en) escrito, **não executado**
+- `.\language-studio.ps1 test` → backend **51 passed**, 6 deselected. Frontend vitest **falha ao arrancar**
+  (Node 22.14 < 22.19 exigido por undici 8 / jsdom 31; ver KNOWN_ISSUES). Problema de ambiente, não de código.
+- `.\language-studio.ps1 test -RealModels` → **6 passed** (inclui `test_llm_answers_in_language[es]` e `[en]`).
 
-Comandos: `cd backend && python -m pytest -q` → 45 passed, 6 deselected (real_models); `cd frontend && npx vitest run` → 6 passed.
+## Ambiente cloud (2026-12-17, histórico)
+
+Ubuntu 24.04 sem GPU e sem acesso a modelos: protocolo Ollama com MockTransport e FakeLLM;
+45 passed backend, 6 passed frontend.

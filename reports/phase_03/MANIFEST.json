@@ -1,23 +1,23 @@
 {
   "phase": 3,
   "name": "Voice Engine",
-  "status": "IMPLEMENTED_UNVERIFIED",
-  "date": "2026-12-17",
+  "status": "PARTIALLY_VALIDATED",
+  "date": "2026-12-18",
   "quality_gate": [
     {
       "criterion": "Conversa por voz real",
-      "status": "NOT_STARTED",
-      "evidence": "Exige Whisper, Piper e Ollama no PC"
+      "status": "PARTIALLY_VALIDATED",
+      "evidence": "Pipeline real VAD->Whisper small (CPU int8)->qwen3.5:9b->Piper via ConversationService, fixtures sintéticas; microfone real por testar"
     },
     {
       "criterion": "Offline",
       "status": "NOT_STARTED",
-      "evidence": ""
+      "evidence": "Não testado sem rede"
     },
     {
       "criterion": "≥2 idiomas",
-      "status": "NOT_STARTED",
-      "evidence": "Testes es/en prontos"
+      "status": "VALIDATED",
+      "evidence": "es-ES (davefx) e en-GB (alba); test -RealModels 6/6"
     }
   ],
   "files": [
@@ -27,8 +27,31 @@
     "backend/app/application/conversation.py",
     "frontend/src/services/audio.ts",
     "frontend/src/features/conversation/*",
-    "benchmarks/voice_pipeline.py"
+    "benchmarks/voice_pipeline.py",
+    "backend/tests/unit/test_trim_to_speech.py",
+    "backend/tests/unit/test_faster_whisper_fallback.py"
   ],
-  "tests_run_in": "cloud dev container (not target hardware)",
-  "real_models_tested": false
+  "tests_run_in": "target Windows PC (2026-12-18); cloud dev container (2026-12-17)",
+  "real_models_tested": true,
+  "measurements": {
+    "es-ES": {
+      "stt_ms": 1158.4,
+      "llm_ttft_ms": 227.6,
+      "tokens_per_s": 77.8,
+      "tts_first_chunk_ms": 29.0,
+      "time_to_first_audio_ms": 1541.4,
+      "total_ms": 1899.4
+    },
+    "en-GB": {
+      "stt_ms": 1101.5,
+      "llm_ttft_ms": 213.8,
+      "tokens_per_s": 79.1,
+      "tts_first_chunk_ms": 25.6,
+      "time_to_first_audio_ms": 1400.3,
+      "total_ms": 1699.2
+    },
+    "stt_device": "cpu int8",
+    "runs_per_lang": 3,
+    "stat": "median"
+  }
 }
